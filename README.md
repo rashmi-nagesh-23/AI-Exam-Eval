@@ -3,14 +3,14 @@
 <div align="center">
 
 [![Python](https://img.shields.io/badge/Python-3.9+-blue?style=flat-square&logo=python)](https://python.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.111+-009485?style=flat-square&logo=fastapi)](https://fastapi.tiangolo.com)
 [![React](https://img.shields.io/badge/React-18+-61dafb?style=flat-square&logo=react)](https://react.dev)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009485?style=flat-square&logo=fastapi)](https://fastapi.tiangolo.com)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5+-3178c6?style=flat-square&logo=typescript)](https://typescriptlang.org)
+[![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0+-red?style=flat-square)](https://www.sqlalchemy.org)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
-**A modern, production-ready full-stack platform for intelligent, secure AI-driven exam grading and evaluation.**
+**A modern, full-stack platform for intelligent AI-driven exam grading and evaluation.**
 
-[Features](#-features) • [Tech Stack](#-tech-stack) • [Quick Start](#-quick-start) • [Architecture](#-architecture) • [API Docs](#-api-reference)
+[Features](#-features) • [Tech Stack](#-tech-stack) • [Quick Start](#-quick-start) • [Project Structure](#-project-structure) • [API Reference](#-api-reference)
 
 </div>
 
@@ -18,39 +18,46 @@
 
 ## 🌟 Overview
 
-**AI-Exam-Eval** is a comprehensive examination evaluation platform that leverages cutting-edge AI to automate and enhance the grading process. Designed for educators and institutions, this tool combines secure authentication, intelligent prompt engineering, and modern UI/UX to deliver reliable, scalable exam evaluation.
+**AI-Exam-Eval** is a comprehensive examination evaluation platform that leverages cutting-edge AI to automate and enhance the grading process. Designed for educators, this tool streamlines exam management, student answer submission, and intelligent evaluation using OpenAI's GPT-4o model.
 
-Built as a **real-world production system** (not a toy demo), it demonstrates end-to-end AI engineering capabilities including secure API key management, async backend services, and seamless frontend integration.
+The platform features a **secure, multi-tenant architecture** where teachers can:
+- Create and manage exams with question papers and answer keys
+- Submit student answers for AI-powered evaluation
+- View detailed grading results with per-question breakdowns and feedback
+- Store encrypted OpenAI API keys for secure integration
 
 ---
 
 ## ✨ Key Features
 
 ### 🔐 Security & Authentication
-- JWT-based teacher authentication with role-based access control
+- JWT-based teacher authentication with secure token management
 - Encrypted storage of OpenAI API keys using **Fernet encryption**
-- Bcrypt password hashing (cost factor 12)
-- Multi-tenant architecture with strict data isolation by teacher
+- Bcrypt password hashing (cost factor 12) for maximum security
+- Multi-tenant architecture with strict data isolation by teacher_id
+- Role-based access control for teacher accounts
 
 ### 🤖 AI-Powered Grading
-- GPT-4o integration for intelligent exam evaluation
+- **GPT-4o integration** for intelligent, accurate exam evaluation
 - Deterministic prompt engineering for consistent, reliable scoring
 - Structured JSON response validation to prevent AI drift
 - Comprehensive evaluation breakdown with scores, grades, and feedback
+- Mock evaluation service for development/testing without OpenAI API calls
 
 ### 📊 Exam Management
-- Teacher dashboard for exam authoring and management
-- Question paper and answer key storage
-- Student answer submission interface
+- Teacher dashboard for exam creation and lifecycle management
+- Upload question paper text and complete answer keys
+- Store evaluation instructions and custom rubrics
 - Real-time result tracking and analytics
-- Per-question performance breakdown and feedback
+- Per-question performance breakdown with detailed feedback
+- Submission history with full audit trail
 
 ### 📈 Detailed Evaluation Metrics
-- Overall score and percentage calculation
-- Letter grade assignment
-- Strengths and improvement areas identification
-- Question-by-question analysis
-- Comprehensive teacher feedback
+- Overall score calculation (raw marks and percentage)
+- Automatic letter grade assignment (A+, A, A-, B+, B, B-, C+, C, C-, D, F)
+- Identification of student strengths and improvement areas
+- Question-by-question analysis with marks breakdown
+- Comprehensive AI-generated teacher feedback
 
 ---
 
@@ -59,129 +66,118 @@ Built as a **real-world production system** (not a toy demo), it demonstrates en
 ### Backend
 | Technology | Purpose | Version |
 |------------|---------|---------|
-| **FastAPI** | Async web framework | 0.100+ |
+| **FastAPI** | Async web framework | 0.111+ |
 | **Python** | Core language | 3.9+ |
 | **SQLAlchemy** | Async ORM & database modeling | 2.0+ |
 | **PostgreSQL** | Production database | 13+ |
 | **SQLite** | Development database | 3.x |
 | **OpenAI API** | AI model inference (GPT-4o) | Latest |
-| **Pydantic** | Data validation & serialization | 2.0+ |
-| **python-jose** | JWT token handling | Latest |
-| **passlib** | Password hashing | Latest |
-| **cryptography** | Fernet encryption for API keys | Latest |
+| **Pydantic** | Data validation & serialization | 2.7+ |
+| **python-jose** | JWT token handling | 3.3+ |
+| **passlib** | Password hashing & verification | 1.7+ |
+| **cryptography** | Fernet encryption for API keys | 42.0+ |
 
 ### Frontend
-| Technology | Purpose | Version |
-|------------|---------|---------|
-| **React** | UI framework | 18+ |
-| **TypeScript** | Type-safe JavaScript | 5+ |
-| **Vite** | Build tool & dev server | Latest |
-| **Axios** | HTTP client | Latest |
-| **React Router** | Client-side routing | Latest |
-| **TailwindCSS** | Utility-first CSS | Latest |
+| Technology | Purpose |
+|------------|---------|
+| **React** | UI framework (18+) |
+| **Vite** | Build tool & dev server |
+| **JavaScript** | Frontend language |
+| **React Router** | Client-side routing |
+| **CSS** | Styling with modular CSS files |
 
-### DevOps & Infrastructure
-- **Docker** for containerization
-- **PostgreSQL** for production data persistence
-- **CORS** security for cross-origin requests
-- Environment-based configuration (.env)
+### Database Models
+- **Teachers**: Account management with encrypted API keys
+- **Exams**: Question paper, answer keys, evaluation rubrics
+- **Submissions**: Student answers with AI-generated evaluation results
 
 ---
 
-## 🏗️ Architecture
+## 🏗️ Project Structure
 
 ```
 AI-Exam-Eval/
-├── backend/                    # FastAPI Application
-│   ├── main.py                 # Application entry point
+├── backend/                           # FastAPI Application
+│   ├── main.py                        # Application entry point & router setup
 │   ├── core/
-│   │   ├── config.py           # Environment configuration
-│   │   ├── database.py         # SQLAlchemy async ORM setup
-│   │   ├── models.py           # Database models (Teacher, Exam, Result)
-│   │   └── security.py         # JWT, Bcrypt, Fernet encryption
+│   │   ├── database.py                # SQLAlchemy async ORM, models (Teacher, Exam, Submission)
+│   │   └── security.py                # JWT, Bcrypt, Fernet encryption utilities
 │   ├── routers/
-│   │   ├── auth.py             # POST /api/auth/register, /login
-│   │   ├── teachers.py         # GET /api/teachers/me, PUT /api-key
-│   │   ├── exams.py            # CRUD /api/exams/
-│   │   ├── evaluate.py         # POST /api/evaluate/submit (AI orchestration)
-│   │   └── results.py          # GET /api/results/exam/{id}
+│   │   ├── auth.py                    # POST /api/auth/register, /login
+│   │   ├── teachers.py                # GET /api/teachers/me, PUT /api-key
+│   │   ├── exams.py                   # CRUD /api/exams/ endpoints
+│   │   ├── evaluate.py                # POST /api/evaluate/submit (AI orchestration)
+│   │   └── results.py                 # GET /api/results/ endpoints
 │   ├── services/
-│   │   └── evaluator.py        # OpenAI prompt builder + response parser
-│   ├── schemas/
-│   │   └── *.py                # Pydantic request/response models
-│   └── requirements.txt        # Python dependencies
+│   │   └── evaluator.py               # OpenAI prompt builder + response parser
+│   └── requirements.txt               # Python dependencies
 │
-├── frontend/                   # React + Vite Application
+├── frontend/                          # React + Vite Application
 │   ├── src/
 │   │   ├── api/
-│   │   │   └── client.ts       # Typed Axios API client with interceptors
+│   │   │   └── client.js              # Typed API client with token management
 │   │   ├── pages/
-│   │   │   ├── Login.tsx       # Teacher authentication
-│   │   │   ├── Dashboard.tsx   # Exam list & overview
-│   │   │   ├── ExamEditor.tsx  # Create/edit exams
-│   │   │   ├── Evaluate.tsx    # Student answer submission
-│   │   │   └── Results.tsx     # Grading results & feedback
+│   │   │   ├── Login.jsx              # Teacher authentication UI
+│   │   │   ├── Dashboard.jsx          # Exam list & overview
+│   │   │   ├── Exams.jsx              # Exam creation interface
+│   │   │   ├── ExamDetail.jsx         # Edit exam, upload Q&A
+│   │   │   ├── Evaluate.jsx           # Student answer submission form
+│   │   │   ├── Results.jsx            # Grading results & feedback display
+│   │   │   └── Settings.jsx           # OpenAI API key configuration
 │   │   ├── components/
-│   │   │   ├── Header.tsx      # Navigation & user menu
-│   │   │   ├── ScoreCard.tsx   # Result display component
-│   │   │   └── FeedbackPanel.tsx # Evaluation feedback
-│   │   ├── hooks/              # Custom React hooks
-│   │   ├── types/              # TypeScript interfaces
-│   │   ├── App.tsx             # Main app component
-│   │   └── main.tsx            # Entry point
+│   │   │   ├── Layout.jsx             # Main layout wrapper
+│   │   │   └── PageHeader.jsx         # Page title component
+│   │   ├── context/                   # React Context (if used)
+│   │   ├── App.jsx                    # Main app component & routing
+│   │   ├── main.jsx                   # Entry point
+│   │   └── index.css                  # Global styles
 │   ├── package.json
-│   ├── vite.config.ts
-│   └── tsconfig.json
+│   ├── vite.config.js
+│   └── index.html
 │
-├── .env.example                # Environment template
-├── docker-compose.yml          # Local development setup
+├── requirements.txt                   # Python dependencies
+├── .env.example                       # Environment configuration template
+├── .gitignore                         # Git ignore rules
+├── start.sh                           # Startup script for dev environment
 └── README.md
-```
-
-### Data Flow Diagram
-```
-Student Answer → Frontend → Backend (JWT Auth)
-                              ↓
-                    Retrieve Teacher's API Key (Decrypt)
-                              ↓
-                    Build Prompt + Call OpenAI (GPT-4o)
-                              ↓
-                    Parse & Validate Structured Response
-                              ↓
-                    Store Result in Database
-                              ↓
-                    Return to Frontend → Display Results
 ```
 
 ---
 
 ## 🚀 AI Evaluation Workflow
 
-### Step-by-Step Process
+### End-to-End Process
 
-1. **Exam Creation**: Teacher creates exam with title, subject, instructions, and grading rubric
-2. **Content Upload**: Teacher adds question paper text and complete answer key
-3. **Answer Submission**: Student (via teacher account) submits typed answer sheet
-4. **API Key Retrieval**: Backend securely decrypts teacher's OpenAI API key from Fernet storage
-5. **GPT-4o Invocation**: Prompt engineering ensures deterministic, structured evaluation
-6. **Response Parsing**: Strict JSON validation guarantees output consistency
-7. **Result Storage**: Evaluation data persisted to database with full audit trail
-8. **Dashboard Display**: Teacher views comprehensive results with analytics
+1. **Teacher Registration & Authentication**: Create account with secure JWT token
+2. **Exam Creation**: Set up exam with title, subject, total marks, and evaluation instructions
+3. **Content Upload**: Add question paper text and official answer key
+4. **OpenAI API Setup**: Configure encrypted API key in settings
+5. **Answer Submission**: Student submits typed answer sheet
+6. **Secure API Call**: Backend decrypts teacher's API key and calls GPT-4o
+7. **Evaluation**: AI evaluates student answers against answer key with rubric
+8. **Result Storage**: Structured evaluation data persisted to database
+9. **Dashboard Display**: Teacher views comprehensive results with analytics
 
 ### Evaluation Output Structure
 ```json
 {
-  "total_score": 85,
-  "percentage": 85.0,
+  "total_score": 36,
+  "percentage": 90.0,
   "grade": "A",
-  "overall_feedback": "Excellent understanding of core concepts...",
-  "strengths": ["Clear reasoning", "Good structure"],
-  "improvements": ["More examples needed"],
+  "overall_feedback": "Excellent performance. Strong understanding...",
+  "strengths": [
+    "Clear reasoning",
+    "Good structure"
+  ],
+  "improvements": [
+    "More examples needed",
+    "Include units consistently"
+  ],
   "question_breakdown": [
     {
-      "question_id": 1,
-      "score": 9,
-      "max_score": 10,
+      "question_number": 1,
+      "marks_awarded": 9,
+      "marks_available": 10,
       "feedback": "Well-answered with minor gaps..."
     }
   ]
@@ -196,13 +192,27 @@ Student Answer → Frontend → Backend (JWT Auth)
 - Python 3.9+
 - Node.js 16+
 - npm or yarn
-- PostgreSQL 13+ (production) or SQLite (development)
-- OpenAI API key
+- OpenAI API key (for production use)
 
-### Backend Setup
+### Option 1: Automated Startup (Recommended)
 
 ```bash
-# Clone and navigate to project
+# From project root
+bash start.sh
+```
+
+This script will:
+- Create Python virtual environment (if not exists)
+- Install dependencies
+- Start FastAPI backend on http://localhost:8000
+- Start Vite dev server on http://localhost:5173
+
+### Option 2: Manual Setup
+
+#### Backend Setup
+
+```bash
+# Navigate to project root
 cd AI-Exam-Eval
 
 # Create virtual environment
@@ -227,16 +237,13 @@ EOF
 # Update .env with generated keys
 nano .env
 
-# Run migrations (if applicable)
-# alembic upgrade head
-
 # Start backend server
 uvicorn backend.main:app --reload --port 8000
 ```
 
 **API Documentation**: http://localhost:8000/docs (Swagger UI)
 
-### Frontend Setup
+#### Frontend Setup
 
 ```bash
 # Navigate to frontend
@@ -251,17 +258,6 @@ npm run dev
 
 **Frontend**: http://localhost:5173
 
-### Using Docker Compose
-
-```bash
-# Start all services
-docker-compose up -d
-
-# Backend: http://localhost:8000
-# Frontend: http://localhost:3000
-# API Docs: http://localhost:8000/docs
-```
-
 ---
 
 ## 🔧 Environment Configuration
@@ -274,7 +270,7 @@ SECRET_KEY=your-32-char-secret-key-generated-above
 FERNET_KEY=your-fernet-key-base64-generated-above
 DEBUG=True
 
-# Database (Development)
+# Database (Development - SQLite)
 DATABASE_URL=sqlite+aiosqlite:///./examai.db
 
 # CORS
@@ -294,9 +290,6 @@ DATABASE_URL=postgresql+asyncpg://user:password@db-host:5432/examai_prod
 
 # CORS
 ALLOWED_ORIGINS=https://yourdomain.com
-
-# Optional: Additional security settings
-SESSION_TIMEOUT=3600
 ```
 
 ### Generate Secure Keys
@@ -320,17 +313,27 @@ print(f"SECRET_KEY={secret_key}")
 
 ### Authentication Endpoints
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| `POST` | `/api/auth/register` | ❌ | Create teacher account |
-| `POST` | `/api/auth/login` | ❌ | Login and receive JWT token |
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/api/auth/register` | Create teacher account |
+| `POST` | `/api/auth/login` | Login and receive JWT token |
+
+**Response Format**:
+```json
+{
+  "access_token": "eyJ...",
+  "token_type": "bearer",
+  "teacher_id": 1,
+  "name": "John Doe"
+}
+```
 
 ### Teacher Endpoints
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
 | `GET` | `/api/teachers/me` | ✅ JWT | Get profile and API key status |
-| `PUT` | `/api/teachers/api-key` | ✅ JWT | Save/update encrypted OpenAI key |
+| `PUT` | `/api/teachers/api-key` | ✅ JWT | Save/update encrypted OpenAI API key |
 
 ### Exam Management Endpoints
 
@@ -338,8 +341,8 @@ print(f"SECRET_KEY={secret_key}")
 |--------|----------|------|-------------|
 | `GET` | `/api/exams/` | ✅ JWT | List all exams for teacher |
 | `POST` | `/api/exams/` | ✅ JWT | Create new exam |
-| `GET` | `/api/exams/{id}` | ✅ JWT | Get exam details |
-| `PUT` | `/api/exams/{id}` | ✅ JWT | Update exam (questions, answers) |
+| `GET` | `/api/exams/{id}` | ✅ JWT | Get exam details (with content) |
+| `PUT` | `/api/exams/{id}` | ✅ JWT | Update exam (questions, answers, rubric) |
 | `DELETE` | `/api/exams/{id}` | ✅ JWT | Delete exam |
 
 ### Evaluation Endpoints
@@ -354,23 +357,54 @@ print(f"SECRET_KEY={secret_key}")
 |--------|----------|------|-------------|
 | `GET` | `/api/results/exam/{id}` | ✅ JWT | Get all results for an exam |
 | `GET` | `/api/results/submission/{id}` | ✅ JWT | Get detailed submission result |
-| `DELETE` | `/api/results/{id}` | ✅ JWT | Delete a result |
 
 ### Example Usage
 
 ```bash
-# Register
+# Register a teacher
 curl -X POST http://localhost:8000/api/auth/register \
   -H "Content-Type: application/json" \
-  -d '{"email": "teacher@example.com", "password": "secure_pass"}'
+  -d '{
+    "email": "teacher@example.com",
+    "name": "John Doe",
+    "password": "secure_pass123"
+  }'
 
 # Login
 curl -X POST http://localhost:8000/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email": "teacher@example.com", "password": "secure_pass"}'
+  -d '{
+    "email": "teacher@example.com",
+    "password": "secure_pass123"
+  }'
 
-# Get profile (with token)
-curl -X GET http://localhost:8000/api/teachers/me \
+# Create an exam (with token from login)
+curl -X POST http://localhost:8000/api/exams/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "title": "Physics Final Exam",
+    "subject": "Thermodynamics",
+    "total_marks": 100,
+    "evaluation_instructions": "Grade based on accuracy and clarity"
+  }'
+
+# Get exam details
+curl -X GET http://localhost:8000/api/exams/1 \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+
+# Submit student answers for evaluation
+curl -X POST http://localhost:8000/api/evaluate/submit \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "exam_id": 1,
+    "student_name": "Alice Smith",
+    "student_answer_text": "... student answer sheet content ..."
+  }'
+
+# Get results for an exam
+curl -X GET http://localhost:8000/api/results/exam/1 \
   -H "Authorization: Bearer YOUR_JWT_TOKEN"
 ```
 
@@ -379,67 +413,72 @@ curl -X GET http://localhost:8000/api/teachers/me \
 ## 🔒 Security Highlights
 
 ### Encryption & Hashing
-- **Bcrypt**: Password hashing with cost factor 12 for resistant brute-force protection
+- **Bcrypt**: Password hashing with cost factor 12 for brute-force resistance
 - **Fernet**: Symmetric encryption for OpenAI API keys at rest
-- **JWT**: Stateless token-based authentication with expiration
+- **JWT**: Stateless token-based authentication with 8-hour expiration
 
 ### Data Isolation
 - **Multi-tenant**: Each teacher's data strictly isolated by `teacher_id`
 - **Row-level Security**: All database queries filtered by authenticated teacher
-- **API Key Encryption**: Teacher's OpenAI keys encrypted immediately upon upload, decrypted only on-demand
+- **API Key Encryption**: Teacher's OpenAI keys encrypted immediately upon upload, decrypted only during API calls
 
 ### Network Security
-- **CORS**: Restricted to configured origins (localhost in dev, specific domain in prod)
-- **HTTPS**: Required in production
-- **CSRF**: Token-based protection on state-changing operations
+- **CORS**: Restricted to configured origins (localhost in dev)
+- **Bearer Token Auth**: HTTP Authorization headers with JWT tokens
+- **Environment Variables**: All secrets loaded from `.env` (never hardcoded)
 
 ### Best Practices
-- Environment variables for all secrets (never hardcoded)
 - No sensitive data in logs or error messages
-- Regular dependency updates and vulnerability scanning
-- API rate limiting recommended for production
+- Async operations for non-blocking I/O
+- Connection pooling for database efficiency
+- Index optimization for query performance
 
 ---
 
 ## 📊 Database Schema
 
-### Teacher
+### Teachers Table
 ```sql
 CREATE TABLE teachers (
-  id SERIAL PRIMARY KEY,
+  id INTEGER PRIMARY KEY,
   email VARCHAR UNIQUE NOT NULL,
-  password_hash VARCHAR NOT NULL,
-  encrypted_api_key VARCHAR,  -- Fernet encrypted
+  name VARCHAR NOT NULL,
+  hashed_password VARCHAR NOT NULL,
+  openai_api_key_encrypted VARCHAR,    -- Fernet encrypted
+  openai_model VARCHAR DEFAULT 'gpt-4o',
   created_at TIMESTAMP DEFAULT NOW()
 );
 ```
 
-### Exam
+### Exams Table
 ```sql
 CREATE TABLE exams (
-  id SERIAL PRIMARY KEY,
+  id INTEGER PRIMARY KEY,
   teacher_id INTEGER REFERENCES teachers(id),
   title VARCHAR NOT NULL,
-  subject VARCHAR,
-  instructions TEXT,
-  rubric TEXT,
-  question_paper TEXT NOT NULL,
-  answer_key TEXT NOT NULL,
+  subject VARCHAR NOT NULL,
+  total_marks INTEGER DEFAULT 100,
+  evaluation_instructions TEXT,
+  question_paper TEXT,              -- Full question paper content
+  answer_key TEXT,                  -- Full answer key content
+  is_active BOOLEAN DEFAULT TRUE,
   created_at TIMESTAMP DEFAULT NOW()
 );
 ```
 
-### Result
+### Submissions Table
 ```sql
-CREATE TABLE results (
-  id SERIAL PRIMARY KEY,
+CREATE TABLE submissions (
+  id INTEGER PRIMARY KEY,
   exam_id INTEGER REFERENCES exams(id),
-  teacher_id INTEGER REFERENCES teachers(id),
-  student_name VARCHAR,
-  score INTEGER,
+  student_name VARCHAR NOT NULL,
+  student_answer_text TEXT NOT NULL,   -- Full answer sheet
+  raw_score FLOAT,
   percentage FLOAT,
   grade VARCHAR,
-  feedback JSONB,  -- Detailed evaluation JSON
+  ai_feedback TEXT,                    -- Full feedback content
+  question_breakdown TEXT,             -- JSON string with per-question details
+  evaluated_at TIMESTAMP,
   created_at TIMESTAMP DEFAULT NOW()
 );
 ```
@@ -448,32 +487,25 @@ CREATE TABLE results (
 
 ## 🧪 Testing
 
-```bash
-# Backend tests
-pytest backend/tests/ -v
+Currently, the application uses mock evaluation service for development. To enable real OpenAI calls:
 
-# Frontend tests
-npm test
-
-# E2E tests
-npm run test:e2e
-```
+1. Set `OPENAI_API_KEY` in your environment
+2. Uncomment the `evaluate_with_openai` function in `backend/services/evaluator.py`
+3. Comment out the mock implementation
 
 ---
 
-## 📚 Project Highlights for Portfolio
+## 📚 Project Highlights
 
 This project demonstrates:
 
-✅ **AI System Design**: Secure API key management, request orchestration, response validation  
-✅ **Prompt Engineering**: Deterministic GPT-4o prompts for reliable structured output  
 ✅ **Full-Stack Development**: FastAPI backend + React frontend with seamless integration  
-✅ **Security**: Encryption, hashing, JWT, multi-tenant isolation, CORS  
-✅ **Database Design**: Async SQLAlchemy ORM, schema modeling, query optimization  
-✅ **TypeScript**: Fully typed frontend with strong type safety  
-✅ **DevOps**: Docker, environment configuration, production-ready deployment  
-✅ **Scalability**: Async operations, connection pooling, indexed queries  
-✅ **Real-World UX**: Complete teacher→exam→evaluation→results workflow
+✅ **Security**: Encryption, hashing, JWT authentication, multi-tenant isolation  
+✅ **Database Design**: Async SQLAlchemy ORM with PostgreSQL/SQLite support  
+✅ **AI Integration**: Secure OpenAI API key management and prompt engineering  
+✅ **DevOps**: Environment configuration, async operations, production-ready setup  
+✅ **Real-World UX**: Complete teacher → exam → evaluation → results workflow  
+✅ **Scalability**: Async operations for high concurrency, indexed database queries
 
 ---
 
@@ -504,16 +536,16 @@ For questions or issues:
 
 ---
 
-## 🎯 Roadmap
+## 🎯 Future Roadmap
 
-- [ ] Student accounts and self-submission
-- [ ] Advanced analytics dashboard with charts
-- [ ] Bulk exam import/export
-- [ ] Custom grading rubrics
-- [ ] Email notifications
-- [ ] API rate limiting & usage analytics
+- [ ] Student self-registration and submission
+- [ ] Advanced analytics dashboard with charts and metrics
+- [ ] Bulk exam import/export functionality
+- [ ] Custom grading rubric builder
+- [ ] Email notifications for results
+- [ ] API rate limiting and usage analytics
 - [ ] Multi-language support
-- [ ] Mobile app (React Native)
+- [ ] Mobile-responsive UI improvements
 
 ---
 
